@@ -59,9 +59,7 @@ async def create_tables():
     """Create all database tables."""
     # Import all models to ensure they are registered
     from app.models import (  # noqa: F401
-        user, profile, assessment, career,
-        resume, roadmap, internship, badge,
-        chat, notification
+        user, profile
     )
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
