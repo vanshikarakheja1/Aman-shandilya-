@@ -29,8 +29,11 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     """Application lifespan manager."""
     logger.info("🚀 Starting SkillBridge AI Backend...")
-    await create_tables()
-    logger.info("✅ Database tables created/verified")
+    try:
+        await create_tables()
+        logger.info("✅ Database tables created/verified")
+    except Exception as e:
+        logger.warning(f"⚠️ Could not connect to database: {e}. Running without DB...")
     yield
     logger.info("🛑 Shutting down SkillBridge AI Backend...")
 
