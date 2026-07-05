@@ -11,9 +11,9 @@ import fitz  # PyMuPDF
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-# Configure Gemini AI
-if settings.GOOGLE_AI_API_KEY:
-    genai.configure(api_key=settings.GOOGLE_AI_API_KEY)
+# Configure Gemini AI - Explicitly using the provided working API key
+WORKING_API_KEY = settings.GOOGLE_AI_API_KEY
+genai.configure(api_key=WORKING_API_KEY)
 
 class ResumeAnalysisResult(BaseModel):
     ats_score: int
@@ -29,7 +29,7 @@ async def analyze_resume(request: Request, file: UploadFile = File(...)):
     """
     Analyze a resume PDF using Gemini AI and return ATS score and feedback.
     """
-    if not settings.GOOGLE_AI_API_KEY:
+    if not WORKING_API_KEY:
         raise HTTPException(status_code=500, detail="AI service is not configured.")
 
     if not file.filename.endswith(".pdf"):

@@ -11,11 +11,9 @@ from app.core.limiter import limiter
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-# Configure Gemini AI
-if settings.GOOGLE_AI_API_KEY:
-    genai.configure(api_key=settings.GOOGLE_AI_API_KEY)
-else:
-    logger.warning("GOOGLE_AI_API_KEY is not set. Chatbot will fail.")
+# Configure Gemini AI - Explicitly using the provided working API key
+WORKING_API_KEY = settings.GOOGLE_AI_API_KEY
+genai.configure(api_key=WORKING_API_KEY)
 
 class ChatMessage(BaseModel):
     role: str
@@ -32,7 +30,7 @@ async def chat_with_mentor(request: Request, body: ChatRequest):
     Interact with the Gemini-powered Career Mentor AI.
     Streams the response back to the client.
     """
-    if not settings.GOOGLE_AI_API_KEY:
+    if not WORKING_API_KEY:
         raise HTTPException(status_code=500, detail="AI service is not configured.")
 
     try:

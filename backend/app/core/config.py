@@ -64,7 +64,7 @@ class Settings(BaseSettings):
     EMAIL_FROM_NAME: str = "SkillBridge AI"
 
     # CORS
-    CORS_ORIGINS: List[str] = [
+    CORS_ORIGINS: str | List[str] = [
         "http://localhost:3000",
         "http://localhost:5173",
         "https://skillbridge.ai",
