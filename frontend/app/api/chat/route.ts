@@ -1,83 +1,43 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
-const GEMINI_MODEL = "gemini-1.5-pro";
-const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:streamGenerateContent?alt=sse&key=${GEMINI_API_KEY}`;
+const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 export async function POST(req: NextRequest) {
   try {
-    if (!GEMINI_API_KEY) {
+    const body = await req.json();
+
+    const backendResponse = await fetch(`${BACKEND_URL}/api/v1/chat/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+
+    if (!backendResponse.ok) {
+      const errText = await backendResponse.text();
+      console.error("Backend chat error:", errText);
       return NextResponse.json(
-        { error: "Gemini API key is not configured." },
-        { status: 500 }
+        { error: "AI service error. Please try again." },
+        { status: backendResponse.status }
       );
     }
 
-    const body = await req.json();
-    const { messages, context } = body;
-
-    // Build Gemini contents array
-    const contents = messages.map((m: { role: string; content: string }, idx: number) => {
-      let text = m.content;
-      // Inject system context into the last user message
-      if (idx === messages.length - 1 && m.role === "user" && context) {
-        text = `System Context: ${context}\n\nUser: ${text}`;
-      }
-      return {
-        role: m.role === "user" ? "user" : "model",
-        parts: [{ text }],
-      };
-    });
-
-    const geminiBody = { contents };
-
-    const geminiResponse = await fetch(GEMINI_API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(geminiBody),
-    });
-
-    if (!geminiResponse.ok) {
-      const errText = await geminiResponse.text();
-      console.error("Gemini API error:", errText);
-      return NextResponse.json({ error: "AI service error." }, { status: 500 });
-    }
-
-    // Stream SSE response, extracting text chunks
-    const encoder = new TextEncoder();
+    // Stream the response from FastAPI backend to the client
     const stream = new ReadableStream({
       async start(controller) {
-        const reader = geminiResponse.body?.getReader();
-        if (!reader) { controller.close(); return; }
-        const decoder = new TextDecoder();
-        let buffer = "";
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-
-          const lines = buffer.split("\n");
-          buffer = lines.pop() || "";
-
-          for (const line of lines) {
-            if (line.startsWith("data: ")) {
-              const data = line.slice(6).trim();
-              if (data === "[DONE]") continue;
-              try {
-                const parsed = JSON.parse(data);
-                const text =
-                  parsed?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-                if (text) {
-                  controller.enqueue(encoder.encode(text));
-                }
-              } catch {
-                // ignore parse errors
-              }
-            }
-          }
+        const reader = backendResponse.body?.getReader();
+        if (!reader) {
+          controller.close();
+          return;
         }
-        controller.close();
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            controller.enqueue(value);
+          }
+        } finally {
+          controller.close();
+        }
       },
     });
 

@@ -41,9 +41,11 @@ export default function ResumeAnalyzerPage() {
       if (!response.ok) throw new Error("Analysis failed");
       const data = await response.json();
       setResult(data);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error(error);
-      alert("Failed to analyze resume. Make sure the backend is running and the Gemini API key is configured.");
+      let msg = "Failed to analyze resume. Make sure the backend server is running on port 8000.";
+      if (error instanceof Error) msg = error.message;
+      alert(msg);
     } finally {
       setIsAnalyzing(false);
     }
@@ -94,7 +96,7 @@ export default function ResumeAnalyzerPage() {
             {isAnalyzing ? (
               <span className="flex items-center justify-center gap-2">
                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                Analyzing with Gemini AI...
+                Analyzing with Groq AI...
               </span>
             ) : "Analyze Now"}
           </button>

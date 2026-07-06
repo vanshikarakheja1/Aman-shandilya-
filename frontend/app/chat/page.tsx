@@ -88,7 +88,7 @@ export default function ChatbotPage() {
           </div>
           <div>
             <h2 className="text-xl font-bold text-white">AI Career Mentor</h2>
-            <p className="text-sm text-slate-400">Powered by Gemini Pro</p>
+            <p className="text-sm text-slate-400">Powered by Groq AI (Llama 3.1)</p>
           </div>
         </div>
 
