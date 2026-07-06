@@ -48,3 +48,8 @@ env/
 .mypy_cache/
 .ruff_cache/
 .ipynb_checkpoints/
+
+# SQLite databases (runtime, not source code)
+*.db
+*.sqlite
+*.sqlite3
