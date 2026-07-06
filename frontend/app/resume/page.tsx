@@ -33,7 +33,7 @@ export default function ResumeAnalyzerPage() {
     formData.append("file", file);
 
     try {
-      const response = await fetch("http://localhost:8000/api/v1/resume/analyze", {
+      const response = await fetch("/api/resume", {
         method: "POST",
         body: formData,
       });

@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
+    # Groq AI (Primary)
+    GROQ_API_KEY: str = ""
+    GROQ_MODEL: str = "llama-3.1-8b-instant"
+
     # OpenAI
     OPENAI_API_KEY: str = ""
     OPENAI_MODEL: str = "gpt-4.1"
@@ -64,11 +68,7 @@ class Settings(BaseSettings):
     EMAIL_FROM_NAME: str = "SkillBridge AI"
 
     # CORS
-    CORS_ORIGINS: str | List[str] = [
-        "http://localhost:3000",
-        "http://localhost:5173",
-        "https://skillbridge.ai",
-    ]
+    CORS_ORIGINS: str = "http://localhost:3000,http://localhost:5173,https://skillbridge.ai"
 
     # Rate Limiting
     RATE_LIMIT_PER_MINUTE: int = 30
@@ -76,25 +76,19 @@ class Settings(BaseSettings):
 
     # File Upload
     MAX_FILE_SIZE_MB: int = 10
-    ALLOWED_FILE_TYPES: List[str] = ["pdf", "doc", "docx"]
+    ALLOWED_FILE_TYPES: str = "pdf,doc,docx"
     UPLOAD_DIR: str = "uploads"
 
     # Frontend
     FRONTEND_URL: str = "http://localhost:3000"
 
-    @field_validator("CORS_ORIGINS", mode="before")
-    @classmethod
-    def parse_cors_origins(cls, v):
-        if isinstance(v, str):
-            return [origin.strip() for origin in v.split(",")]
-        return v
+    @property
+    def cors_origins_list(self) -> List[str]:
+        return [origin.strip() for origin in self.CORS_ORIGINS.split(",")]
 
-    @field_validator("ALLOWED_FILE_TYPES", mode="before")
-    @classmethod
-    def parse_file_types(cls, v):
-        if isinstance(v, str):
-            return [ft.strip() for ft in v.split(",")]
-        return v
+    @property
+    def allowed_file_types_list(self) -> List[str]:
+        return [ft.strip() for ft in self.ALLOWED_FILE_TYPES.split(",")]
 
     model_config = {"env_file": ".env", "case_sensitive": True}
 

@@ -17,6 +17,7 @@ python-jose[cryptography]
 passlib[bcrypt]
 
 # AI SDKs
+groq
 openai
 anthropic
 google-generativeai
